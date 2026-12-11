@@ -1,0 +1,8 @@
+# secrets
+.env
+# local environment & data
+venv/
+__pycache__/
+*.pyc
+tickets.db
+.DS_Store

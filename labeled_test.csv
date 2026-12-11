@@ -1,0 +1,21 @@
+text,category,priority
+"I paid for the yearly plan but my account still shows the free tier, and I was charged Rs 1,999.",Billing,P2
+"Money was deducted three times for a single order, please reverse it immediately!",Billing,P1
+How do I download my payment history as a PDF?,Billing,P4
+The cashback I was promised on my first order never got credited.,Billing,P3
+"The payment page shows error 500 for every card, I can't pay at all.",Bug report,P1
+Product images don't load when my internet is slow.,Bug report,P3
+The app logs me out every few minutes.,Bug report,P3
+Sorting by price shows items in the wrong order.,Bug report,P4
+"Someone changed the bank details in my account, I didn't do this!",Account,P1
+I forgot my password and the reset link has expired.,Account,P3
+How do I turn on two-factor authentication?,Account,P4
+My account was suspended without any reason and I need it for work.,Account,P2
+Order #33901 has been stuck at 'out for delivery' for two days.,Delivery,P2
+"Wrong size delivered, I ordered M and got XL.",Delivery,P3
+My cake for today's birthday party hasn't even been dispatched yet!,Delivery,P1
+Can the delivery person leave the parcel with my security guard?,Delivery,P4
+Do you have a referral program?,Other,P4
+"Great app, keep it up!",Other,P4
+We'd like to partner with you as sponsors for our college fest.,Other,P4
+"Your terms of service mention data sharing, can you explain what you share?",Other,P3

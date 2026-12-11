@@ -1,0 +1,41 @@
+text,category,priority
+"I was charged twice for my March subscription. Please refund one payment today, this is urgent. Order #10482",Billing,P1
+My UPI payment failed but the money was debited from my bank account. Order #55120. Please help.,Billing,P1
+Can I get a GST invoice for my last three orders?,Billing,P4
+The coupon SAVE50 was not applied at checkout and I paid full price.,Billing,P3
+I cancelled my premium plan last week but was still charged Rs 499 this month.,Billing,P2
+"Refund for my returned shoes was promised in 5 days, it has been 12 days now.",Billing,P2
+Why is there a Rs 25 platform fee on my food order? I don't remember agreeing to this.,Billing,P3
+"Someone made a Rs 8,000 transaction from my wallet that I did not authorize!",Billing,P1
+The app crashes every time I open the cart on Android 14.,Bug report,P2
+The checkout button does nothing when I click it on Safari.,Bug report,P2
+"Your website has been down for the last 30 minutes, nobody can place orders.",Bug report,P1
+The order tracking map shows my rider in another city.,Bug report,P3
+Dark mode makes the price text invisible on the menu page.,Bug report,P4
+Notifications are arriving twice for every message.,Bug report,P4
+The search bar returns no results for any product since this morning's update.,Bug report,P2
+When I upload my KYC documents the page freezes at 90%.,Bug report,P2
+"I can't log in, the OTP never arrives on my phone.",Account,P2
+"I think my account was hacked, my email and password were changed without me knowing.",Account,P1
+How do I change the phone number linked to my account?,Account,P4
+Please delete my account and all my personal data.,Account,P3
+My account got blocked after I entered the wrong PIN three times.,Account,P2
+I want to update the delivery address saved in my profile.,Account,P4
+I got a login alert from a device in another country that isn't mine.,Account,P1
+Can I merge my two accounts into one?,Account,P4
+My food order is 45 minutes late and the restaurant isn't picking up.,Delivery,P2
+I received someone else's parcel instead of my order #78231.,Delivery,P2
+Package marked as delivered but I never got it.,Delivery,P2
+The pizza arrived cold and the box was crushed.,Delivery,P3
+Can I change my delivery slot to Saturday morning?,Delivery,P4
+"An item is missing from my grocery order, the eggs never came.",Delivery,P3
+The delivery partner was rude and threw the package at my door.,Delivery,P3
+"My medicine order hasn't arrived and I need it tonight, please help.",Delivery,P1
+Do you deliver to Mysore?,Other,P4
+"Just wanted to say your support team was amazing yesterday, thank you!",Other,P4
+How can I become a partner restaurant on your platform?,Other,P4
+What are your customer care working hours?,Other,P4
+Suggestion: please add a vegetarian filter to the menu.,Other,P4
+Are you hiring delivery partners in Bangalore?,Other,P4
+I want to complain about misleading advertisements on your homepage.,Other,P3
+Can I schedule a bulk order for an office party of 50 people?,Other,P3

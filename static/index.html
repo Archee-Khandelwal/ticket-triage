@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ticket Triage Assistant</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+:root{
+  --bg:#f7f3ec; --card:#ffffff; --line:#e9e2d6; --ink:#2b2622; --muted:#8a8178;
+  --accent:#2b2622; --soft:#f3ede3;
+  --p1:#c2410c; --p2:#d97706; --p3:#78716c; --p4:#a8a29e;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif;font-size:14px}
+.wrap{max-width:1180px;margin:0 auto;padding:32px 24px 60px}
+header{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:24px;gap:16px;flex-wrap:wrap}
+h1{font-size:26px;margin:0;letter-spacing:-.4px}
+.sub{color:var(--muted);margin-top:4px}
+.stats{display:flex;gap:10px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 16px;min-width:110px}
+.stat b{display:block;font-size:22px;letter-spacing:-.5px}
+.stat span{color:var(--muted);font-size:12px}
+.stat.urgent b{color:var(--p1)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;
+  box-shadow:0 1px 2px rgba(43,38,34,.04)}
+.card h2{font-size:13px;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);margin:0 0 14px;font-weight:600}
+.grid{display:grid;grid-template-columns:1.6fr 1fr;gap:18px;margin-bottom:18px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:18px}
+@media(max-width:860px){.grid,.grid2{grid-template-columns:1fr}}
+textarea{width:100%;height:120px;border:1px solid var(--line);border-radius:10px;padding:12px;
+  font:inherit;resize:vertical;background:#fffdf9;color:var(--ink);outline:none}
+textarea:focus{border-color:#c9bca8;box-shadow:0 0 0 3px var(--soft)}
+.row{display:flex;align-items:center;gap:10px;margin-top:12px;flex-wrap:wrap}
+.counter{margin-left:auto;color:var(--muted);font-size:12px}
+button{font:inherit;border-radius:10px;padding:9px 16px;cursor:pointer;border:1px solid var(--line);
+  background:var(--card);color:var(--ink);transition:all .15s}
+button:hover{background:var(--soft)}
+button.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+button.primary:hover{background:#47403a}
+button:disabled{opacity:.5;cursor:wait}
+button.ghost{border:none;color:var(--muted);padding:9px 10px}
+.drop{display:block;border:1.5px dashed #d8cdbb;border-radius:12px;padding:22px;text-align:center;cursor:pointer;
+  background:#fffdf9;transition:all .15s}
+.drop:hover,.drop.over{background:var(--soft);border-color:#b9a98f}
+.drop b{display:block;margin-bottom:4px}
+.drop small{color:var(--muted)}
+#csv{display:none}
+#status{margin-top:12px;color:var(--muted);font-size:13px;min-height:18px}
+#status.err{color:var(--p1)}
+/* result card */
+#result{display:none;margin-bottom:18px;border-left:4px solid var(--accent)}
+.res-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.res-head h3{margin:0;font-size:16px}
+.res-text{color:var(--muted);margin-bottom:12px}
+.badges{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.badge{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600;
+  background:var(--soft);color:var(--ink);white-space:nowrap}
+.b-P1{background:#fde7dc;color:var(--p1)} .b-P2{background:#fdf0d9;color:var(--p2)}
+.b-P3{background:#eeeae5;color:var(--p3)} .b-P4{background:#f4f2ef;color:var(--p4)}
+.s-Angry{background:#fde7dc;color:#b42318} .s-Frustrated{background:#fdf0d9;color:#b45309}
+.s-Neutral{background:#f1efeb;color:#6b6259} .s-Positive{background:#e6f3e8;color:#2f7a3d}
+.route{font-size:13px;color:var(--muted);margin-bottom:8px}
+.route b{color:var(--ink)}
+.reply{background:#fffdf9;border:1px solid var(--line);border-radius:10px;padding:12px;line-height:1.5}
+.chart-box{height:240px}
+/* table */
+.filters{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+select{font:inherit;padding:7px 10px;border:1px solid var(--line);border-radius:9px;background:#fffdf9;color:var(--ink)}
+#count{margin-left:auto;color:var(--muted);font-size:13px}
+.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:12px}
+table{width:100%;border-collapse:collapse}
+th{background:var(--soft);text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.6px;
+  color:var(--muted);padding:10px 12px;position:sticky;top:0}
+td{padding:12px;border-top:1px solid var(--line);vertical-align:top;line-height:1.45}
+tr:hover td{background:#fffcf7}
+td.num{color:var(--muted);width:40px}
+td.reply-cell{color:#5a524b;max-width:380px}
+.empty{text-align:center;color:var(--muted);padding:30px}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--accent);color:#fff;
+  padding:10px 18px;border-radius:10px;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.show{opacity:1}
+</style></head>
+<body><div class="wrap">
+
+<header>
+  <div>
+    <h1>Ticket Triage Assistant</h1>
+    <div class="sub">AI-powered classification, prioritization and reply drafting for support tickets</div>
+  </div>
+  <div class="stats">
+    <div class="stat"><b id="sTotal">0</b><span>Total tickets</span></div>
+    <div class="stat urgent"><b id="sUrgent">0</b><span>P1 urgent</span></div>
+    <div class="stat"><b id="sAngry">0</b><span>Angry / frustrated</span></div>
+  </div>
+</header>
+
+<div class="grid">
+  <div class="card">
+    <h2>Paste a ticket</h2>
+    <textarea id="text" maxlength="2000" placeholder="e.g. Hi, I was charged twice for my March subscription. Please refund one payment today, this is urgent. Order #10482"></textarea>
+    <div class="row">
+      <button class="primary" id="btnOne" onclick="triageOne()">Triage ticket</button>
+      <button class="ghost" onclick="$('text').value='';updateCounter()">Clear text</button>
+      <span class="counter" id="counter">0 / 2000</span>
+    </div>
+  </div>
+  <div class="card">
+    <h2>Or upload a CSV batch</h2>
+    <label class="drop" id="drop" for="csv">
+      <b id="dropText">Drop tickets.csv here</b>
+      <small>or click to browse · needs a <code>text</code> column · max 100 rows</small>
+    </label>
+    <input type="file" id="csv" accept=".csv">
+    <div class="row">
+      <button class="primary" id="btnCsv" onclick="triageCsv()">Upload CSV batch</button>
+      <button onclick="clearAll()">Clear all</button>
+    </div>
+  </div>
+</div>
+<div id="status"></div>
+
+<div class="card" id="result">
+  <div class="res-head"><h3 id="rTitle">Ticket</h3>
+    <button onclick="copyReply()">Copy reply</button></div>
+  <div class="res-text" id="rText"></div>
+  <div class="badges" id="rBadges"></div>
+  <div class="route">Route to: <b id="rTeam"></b></div>
+  <div class="reply" id="rReply"></div>
+</div>
+
+<div class="grid2">
+  <div class="card"><h2>Ticket volume by category</h2><div class="chart-box"><canvas id="catChart"></canvas></div></div>
+  <div class="card"><h2>Ticket volume by urgency</h2><div class="chart-box"><canvas id="priChart"></canvas></div></div>
+</div>
+
+<div class="card">
+  <h2>Results</h2>
+  <div class="filters">
+    <select id="fCat" onchange="render()"><option value="">All categories</option>
+      <option>Billing</option><option>Bug report</option><option>Account</option><option>Delivery</option><option>Other</option></select>
+    <select id="fPri" onchange="render()"><option value="">All priorities</option>
+      <option>P1</option><option>P2</option><option>P3</option><option>P4</option></select>
+    <select id="fTeam" onchange="render()"><option value="">All teams</option>
+      <option>Payments</option><option>Engineering</option><option>Account Support</option><option>Logistics</option><option>General Support</option></select>
+    <select id="fSent" onchange="render()"><option value="">All sentiments</option>
+      <option>Positive</option><option>Neutral</option><option>Frustrated</option><option>Angry</option></select>
+    <button class="ghost" onclick="resetFilters()">Reset filters</button>
+    <span id="count"></span>
+  </div>
+  <div class="table-wrap"><table>
+    <thead><tr><th>#</th><th>Ticket</th><th>Category</th><th>Priority</th><th>Sentiment</th><th>Team</th><th>Drafted reply</th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table></div>
+</div>
+
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+let tickets = [], charts = {}, lastReply = '';
+const CATS = ['Billing','Bug report','Account','Delivery','Other'];
+const PRIS = ['P1','P2','P3','P4'];
+const PRI_LABEL = {P1:'P1 · Urgent', P2:'P2 · High', P3:'P3 · Normal', P4:'P4 · Low'};
+
+const esc = s => { const d = document.createElement('div'); d.textContent = s ?? ''; return d.innerHTML; };
+function setStatus(s, err=false){ $('status').textContent = s; $('status').className = err ? 'err' : ''; }
+function toast(s){ const t=$('toast'); t.textContent=s; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),1600); }
+function updateCounter(){ $('counter').textContent = `${$('text').value.length} / 2000`; }
+$('text').addEventListener('input', updateCounter);
+
+// drag & drop
+const drop = $('drop');
+['dragover','dragenter'].forEach(e => drop.addEventListener(e, ev => { ev.preventDefault(); drop.classList.add('over'); }));
+['dragleave','drop'].forEach(e => drop.addEventListener(e, ev => { ev.preventDefault(); drop.classList.remove('over'); }));
+drop.addEventListener('drop', ev => { if (ev.dataTransfer.files.length) { $('csv').files = ev.dataTransfer.files; showFile(); } });
+$('csv').addEventListener('change', showFile);
+function showFile(){ const f=$('csv').files[0]; $('dropText').textContent = f ? '📄 ' + f.name : 'Drop tickets.csv here'; }
+
+function badge(cls, text){ return `<span class="badge ${cls}">${esc(text)}</span>`; }
+
+async function triageOne() {
+  const text = $('text').value;
+  if (!text.trim()) { setStatus('Please paste a ticket first', true); return; }
+  $('btnOne').disabled = true; setStatus('Triaging…');
+  try {
+    const r = await fetch('/api/triage', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({text})});
+    if (!r.ok) { setStatus('Error: ' + await r.text(), true); return; }
+    const t = await r.json();
+    showResult(t); setStatus('Done'); load();
+  } catch(e) { setStatus('Server not reachable: ' + e, true); }
+  finally { $('btnOne').disabled = false; }
+}
+
+function showResult(t){
+  $('result').style.display = 'block';
+  $('rTitle').textContent = 'Ticket #' + t.id;
+  $('rText').textContent = t.text;
+  $('rBadges').innerHTML = badge('', t.category) + badge('b-'+t.priority, PRI_LABEL[t.priority]) + badge('s-'+t.sentiment, t.sentiment);
+  $('rTeam').textContent = t.team + ' team';
+  $('rReply').textContent = t.reply; lastReply = t.reply;
+}
+async function copyReply(){ try { await navigator.clipboard.writeText(lastReply); toast('Reply copied'); } catch(e){ toast('Copy failed'); } }
+
+async function triageCsv() {
+  const f = $('csv').files[0];
+  if (!f) { setStatus('Choose or drop a CSV file first', true); return; }
+  const fd = new FormData(); fd.append('file', f);
+  $('btnCsv').disabled = true;
+  setStatus('Triaging batch… (about 4 s per ticket because of the free-tier rate limit)');
+  try {
+    const r = await fetch('/api/triage/batch', {method:'POST', body: fd});
+    if (!r.ok) { setStatus('Error: ' + await r.text(), true); return; }
+    const res = await r.json();
+    const failed = res.filter(x => x.error);
+    setStatus(`Batch done: ${res.length - failed.length} triaged, ${failed.length} failed` +
+              (failed.length ? ' (first error: ' + failed[0].error.slice(0, 120) + ')' : ''), failed.length > 0);
+    load();
+  } catch(e) { setStatus('Server not reachable: ' + e, true); }
+  finally { $('btnCsv').disabled = false; }
+}
+
+function resetFilters() { ['fCat','fPri','fTeam','fSent'].forEach(id => $(id).value = ''); render(); }
+
+async function clearAll() {
+  if (!confirm('Delete all stored tickets?')) return;
+  await fetch('/api/tickets', {method:'DELETE'});
+  $('result').style.display = 'none';
+  setStatus('All tickets cleared'); load();
+}
+
+async function load() {
+  tickets = await (await fetch('/api/tickets')).json();
+  $('sTotal').textContent = tickets.length;
+  $('sUrgent').textContent = tickets.filter(t => t.priority === 'P1').length;
+  $('sAngry').textContent = tickets.filter(t => t.sentiment === 'Angry' || t.sentiment === 'Frustrated').length;
+  render(); drawCharts();
+}
+
+function render() {
+  const c = $('fCat').value, p = $('fPri').value, tm = $('fTeam').value, se = $('fSent').value;
+  const shown = tickets.filter(t => (!c || t.category === c) && (!p || t.priority === p) &&
+                                    (!tm || t.team === tm) && (!se || t.sentiment === se));
+  $('count').textContent = `Showing ${shown.length} of ${tickets.length} tickets`;
+  $('rows').innerHTML = shown.length ? shown.map(t => `<tr>
+      <td class="num">${t.id}</td><td>${esc(t.text)}</td>
+      <td>${badge('', t.category)}</td><td>${badge('b-'+t.priority, t.priority)}</td>
+      <td>${badge('s-'+t.sentiment, t.sentiment)}</td><td>${esc(t.team)}</td>
+      <td class="reply-cell">${esc(t.reply)}</td></tr>`).join('')
+    : `<tr><td colspan="7" class="empty">No tickets yet — paste one above or upload a CSV</td></tr>`;
+}
+
+async function drawCharts() {
+  const s = await (await fetch('/api/stats')).json();
+  const font = {family: getComputedStyle(document.body).fontFamily, size: 12};
+  Chart.defaults.color = '#8a8178'; Chart.defaults.font = font;
+  const grid = {color:'#efe8dc'};
+  draw('catChart', {
+    type:'bar',
+    data:{labels:CATS, datasets:[{data:CATS.map(k => s.category[k] || 0), backgroundColor:'#c8b79e', borderRadius:6, barThickness:18}]},
+    options:{indexAxis:'y', maintainAspectRatio:false, plugins:{legend:{display:false}},
+             scales:{x:{beginAtZero:true, grid, ticks:{precision:0}}, y:{grid:{display:false}}}}
+  });
+  draw('priChart', {
+    type:'bar',
+    data:{labels:PRIS.map(p => PRI_LABEL[p]), datasets:[{data:PRIS.map(k => s.priority[k] || 0),
+          backgroundColor:['#c2410c','#d97706','#a8a29e','#d6d3d1'], borderRadius:6, barThickness:34}]},
+    options:{maintainAspectRatio:false, plugins:{legend:{display:false}},
+             scales:{y:{beginAtZero:true, grid, ticks:{precision:0}}, x:{grid:{display:false}}}}
+  });
+}
+function draw(id, cfg){ if (charts[id]) charts[id].destroy(); charts[id] = new Chart($(id), cfg); }
+
+load();
+</script>
+</body></html>
